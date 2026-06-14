@@ -1,0 +1,54 @@
+module Api
+  module V1
+    class PostsController < ApplicationController
+      before_action :set_post, only: %i[show update destroy]
+
+      def index
+        if params[:user_id]
+          @posts = User.find(params[:user_id]).posts
+        else
+          @posts = Post.all
+        end
+        render json: @posts, include: :user
+      end
+
+      def show
+        render json: @post, include: :user
+      end
+
+      def create
+        @user = User.find(params[:user_id])
+        @post = @user.posts.build(post_params)
+
+        if @post.save
+          render json: @post, status: :created
+        else
+          render json: { errors: @post.errors.full_messages }, status: :unprocessable_entity
+        end
+      end
+
+      def update
+        if @post.update(post_params)
+          render json: @post
+        else
+          render json: { errors: @post.errors.full_messages }, status: :unprocessable_entity
+        end
+      end
+
+      def destroy
+        @post.destroy!
+        head :no_content
+      end
+
+      private
+
+      def set_post
+        @post = Post.find(params[:id])
+      end
+
+      def post_params
+        params.require(:post).permit(:title, :body)
+      end
+    end
+  end
+end

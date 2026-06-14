@@ -1,0 +1,15 @@
+.bundle/
+log/*
+tmp/*
+vendor/bundle/
+vendor/cache/
+*.gem
+*.swp
+*.swo
+.DS_Store
+.env
+.env.local
+.env.production
+node_modules/
+coverage/
+spec/reports/
